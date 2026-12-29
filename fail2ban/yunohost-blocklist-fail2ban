@@ -1,0 +1,59 @@
+#!/usr/bin/python3 -I
+"""Sync the yunohost-admin-attack-blocklist into a fail2ban jail.
+
+Bans new addresses and unbans addresses that have left the list.
+Addresses covered by the jail's ignoreip setting are never banned.
+"""
+import ipaddress
+import subprocess
+import sys
+import urllib.request
+
+URL = "https://raw.githubusercontent.com/feloxxx/yunohost-admin-attack-blocklist/main/blocklist.txt"
+JAIL = "yunohost-blocklist"
+CHUNK = 500
+
+
+def client(*args):
+    result = subprocess.run(["fail2ban-client", *args], capture_output=True, text=True)
+    if result.returncode != 0:
+        sys.exit(f"fail2ban-client: {(result.stderr or result.stdout).strip()}")
+    return result.stdout
+
+
+def parse(words, factory):
+    found = set()
+    for word in words:
+        try:
+            found.add(factory(word))
+        except ValueError:
+            pass
+    return found
+
+
+def update(command, ips):
+    ips = sorted(map(str, ips))
+    for i in range(0, len(ips), CHUNK):
+        client("set", JAIL, command, *ips[i:i + CHUNK])
+
+
+try:
+    with urllib.request.urlopen(URL, timeout=30) as response:
+        lines = response.read().decode().splitlines()
+except (OSError, UnicodeDecodeError) as error:
+    sys.exit(f"Download failed, bans left unchanged: {error}")
+
+wanted = parse((line.split()[0] for line in lines if line.strip()), ipaddress.ip_address)
+if not wanted:
+    sys.exit("The list contains no valid address, bans left unchanged")
+
+ignored = parse(
+    client("get", JAIL, "ignoreip").replace("`-", " ").replace("|-", " ").split(),
+    lambda word: ipaddress.ip_network(word, strict=False),
+)
+wanted = {ip for ip in wanted if ip.is_global and not any(ip in net for net in ignored)}
+current = parse(client("get", JAIL, "banip").split(), ipaddress.ip_address)
+
+update("banip", wanted - current)
+update("unbanip", current - wanted)
+print(f"{len(wanted)} banned ({len(wanted - current)} new, {len(current - wanted)} removed)")
