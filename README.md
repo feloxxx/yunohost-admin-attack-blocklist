@@ -9,7 +9,13 @@ Community-driven IPv4 and IPv6 threat intelligence blocklist containing IP addre
 | `blocklist.txt` | One IPv4 or IPv6 address per line, nothing else |
 | `blocklist-dates.csv` | The same addresses with the date each was last seen (`ip,last_seen`) |
 
-Only valid, publicly routable addresses are listed. Entries are currently not removed automatically, so use `last_seen` if you want to skip older ones.
+Only valid, publicly routable addresses are listed.
+
+## Expiry
+
+An address stays on the list for 90 days after it was last seen attacking. Each new attack updates its `last_seen` date and restarts the 90 days. After that it is removed from both files automatically, and it is added again only if a new attack is observed.
+
+Expiry matters because IP addresses often change owners. The fail2ban script below unbans expired addresses on its next run. With the CrowdSec command below, a ban ends at the latest 24 hours after the last import that contained the address.
 
 ## Usage with CrowdSec
 
