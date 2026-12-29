@@ -4,6 +4,7 @@
 Bans new addresses and unbans addresses that have left the list.
 Addresses covered by the jail's ignoreip setting are never banned.
 """
+import http.client
 import ipaddress
 import subprocess
 import sys
@@ -40,11 +41,13 @@ def update(command, ips):
 try:
     with urllib.request.urlopen(URL, timeout=30) as response:
         lines = response.read().decode().splitlines()
-except (OSError, UnicodeDecodeError) as error:
+except (OSError, http.client.HTTPException, UnicodeDecodeError) as error:
     sys.exit(f"Download failed, bans left unchanged: {error}")
 
-wanted = parse((line.split()[0] for line in lines if line.strip()), ipaddress.ip_address)
-if not wanted:
+words = [line.split()[0] for line in lines if line.strip()]
+wanted = parse(words, ipaddress.ip_address)
+# An empty list is fine: every address may have expired.
+if words and not wanted:
     sys.exit("The list contains no valid address, bans left unchanged")
 
 ignored = parse(
