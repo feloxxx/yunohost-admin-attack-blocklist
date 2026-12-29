@@ -1,0 +1,10 @@
+# /etc/fail2ban/jail.d/yunohost-blocklist.local
+# This jail watches no log file. yunohost-blocklist-fail2ban fills it.
+[yunohost-blocklist]
+enabled   = true
+filter    =
+backend   = polling
+logpath   = /dev/null
+banaction = %(banaction_allports)s
+# Permanent: addresses are unbanned once they are no longer on the list.
+bantime   = -1

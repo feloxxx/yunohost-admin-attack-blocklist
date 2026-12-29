@@ -19,3 +19,29 @@ curl -fsSL https://raw.githubusercontent.com/feloxxx/yunohost-admin-attack-block
 ```
 
 This bans the listed addresses for 24 hours. Run it daily, for example with cron, to keep the bans up to date.
+
+## Usage with fail2ban
+
+The [`fail2ban`](fail2ban) directory contains a jail and a small sync script. The script bans new addresses on all TCP ports and unbans addresses that have left the list. It skips everything covered by `ignoreip`, and if the download fails, existing bans stay in place.
+
+Run as root:
+
+```bash
+base=https://raw.githubusercontent.com/feloxxx/yunohost-admin-attack-blocklist/main/fail2ban
+curl -fsSL "$base/yunohost-blocklist.local" -o /etc/fail2ban/jail.d/yunohost-blocklist.local
+curl -fsSL "$base/yunohost-blocklist-fail2ban" -o /usr/local/sbin/yunohost-blocklist-fail2ban
+chmod 755 /usr/local/sbin/yunohost-blocklist-fail2ban
+
+fail2ban-client reload
+yunohost-blocklist-fail2ban
+ln -s /usr/local/sbin/yunohost-blocklist-fail2ban /etc/cron.daily/yunohost-blocklist-fail2ban
+```
+
+Show the banned addresses with `fail2ban-client status yunohost-blocklist`. fail2ban logs `No filter set for jail yunohost-blocklist` on start. This is expected, because the jail does not watch a log file.
+
+To remove it again:
+
+```bash
+rm /etc/cron.daily/yunohost-blocklist-fail2ban /usr/local/sbin/yunohost-blocklist-fail2ban /etc/fail2ban/jail.d/yunohost-blocklist.local
+fail2ban-client reload
+```
