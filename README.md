@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.png" alt="YunoHost Admin Attack Blocklist Logo" width="260">
+  <img src="assets/logo.jpg" alt="YunoHost Admin Attack Blocklist Logo" width="260">
 </p>
 
 
