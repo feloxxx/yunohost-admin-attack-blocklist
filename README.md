@@ -1,5 +1,6 @@
 # yunohost-admin-attack-blocklist
-Community-driven IPv4 and IPv6 threat intelligence blocklist containing IP addresses observed and automatically blocked during suspicious or malicious access attempts against YunoHost administration interfaces.  The list is regularly updated based on security events collected from independently operated YunoHost systems.
+Automated IPv4 and IPv6 threat intelligence feed protecting YunoHost administration interfaces (typically exposed at [https://domain.topleveldomain/yunohost/admin/](https://domain.topleveldomain/yunohost/admin/)).
+This blocklist aggregates IP addresses detected and banned during unauthorized scans, brute-force attacks, and malicious probing across independently operated YunoHost servers. The list is regularly updated from automated intrusion-prevention events and ready for integration with firewalls, Fail2Ban, or CrowdSec.
 
 
 ## Files
